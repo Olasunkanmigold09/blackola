@@ -147,6 +147,48 @@ $userName = $_SESSION['user_name'] ?? 'there';
       </div>
     </div>
   </main>
+  <div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="editTaskForm">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="editTaskModalTitle">Edit task</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="editTaskAlert" class="alert alert-danger d-none" role="alert"></div>
+            <input type="hidden" id="editTaskId">
+            <div class="mb-3">
+              <label for="editTaskTitle" class="form-label">Title</label>
+              <input type="text" class="form-control" id="editTaskTitle" maxlength="200" required>
+            </div>
+            <div class="mb-3">
+              <label for="editTaskDescription" class="form-label">Description</label>
+              <textarea class="form-control" id="editTaskDescription" rows="3"></textarea>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label for="editTaskPriority" class="form-label">Priority</label>
+                <select class="form-select" id="editTaskPriority">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label for="editTaskDueDate" class="form-label">Due date</label>
+                <input type="date" class="form-control" id="editTaskDueDate">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary add-task-button">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <div id="toastMessage" class="task-toast" role="status" aria-live="polite"></div>
   <?php require __DIR__ . '/../includes/footer.php'; ?>

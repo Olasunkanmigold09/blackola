@@ -2,7 +2,7 @@
 
 A task manager built with PHP, MySQL, Bootstrap 5, and JavaScript.
 
-Features include account registration and login, profile and password management, task creation and completion, task filtering, progress statistics, and an in-app due-date reminder panel for incomplete tasks due within seven days.
+Features include account registration and login, profile and password management, task creation, editing and completion, task filtering, progress statistics, and an in-app due-date reminder panel for incomplete tasks due within seven days.
 
 ## Requirements
 

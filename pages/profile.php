@@ -229,10 +229,11 @@ $userName = $profile['name'] ?: 'there';
         </section>
        
       </div>
-    </div>
-   
+    </div>  
   </main>
-  <a href="./dashboard.php"><button type="submit" class="btn btn-primary add-task-button" width="" height="">BACK TO DASHBOARD</button>
+  <div class="container py-3">
+    <a href="dashboard.php" class="btn btn-primary add-task-button">Back to dashboard</a>
+  </div>
   <?php require __DIR__ . '/../includes/footer.php'; ?>
 </body>
 </html>

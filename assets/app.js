@@ -14,6 +14,9 @@
   var toastEl = document.getElementById('toastMessage');
   var reminderPanel = document.getElementById('reminderPanel');
   var reminderList = document.getElementById('reminderList');
+  var editFormEl = document.getElementById('editTaskForm');
+  var editAlertEl = document.getElementById('editTaskAlert');
+  var editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editTaskModal'));
 
   function escapeHtml(str) {
     var div = document.createElement('div');
@@ -30,6 +33,9 @@
       return res.json().then(function (data) {
         if (!res.ok) { throw new Error(data.error || 'Something went wrong.'); }
         return data;
+      }).catch(function (err) {
+        if (err instanceof SyntaxError) { throw new Error('The server returned an invalid response.'); }
+        throw err;
       });
     });
   }
@@ -109,7 +115,20 @@
           (t.description ? '<div class="task-description">' + escapeHtml(t.description) + '</div>' : '') +
           '<div class="task-meta">' + priorityBadge(t.priority) + dueLabel(t) + '</div>' +
         '</div>' +
-        '<button class="delete-task" type="button" data-delete="' + t.id + '" aria-label="Delete task">Delete</button>';
+        '<div class="task-actions">' +
+          '<button class="edit-task" type="button" data-edit="' + t.id + '" aria-label="Edit task ' + escapeHtml(t.title) + '" title="Edit task">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+              '<path d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/>' +
+            '</svg>' +
+            '<span>Edit</span>' +
+          '</button>' +
+          '<button class="delete-task" type="button" data-delete="' + t.id + '" aria-label="Delete task ' + escapeHtml(t.title) + '" title="Delete task">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+              '<path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6M14 10v6"/>' +
+            '</svg>' +
+            '<span>Delete</span>' +
+          '</button>' +
+        '</div>';
       listEl.appendChild(item);
     });
   }
@@ -228,7 +247,7 @@
     });
   });
 
-  // Toggle / delete (event delegation)
+  // Toggle tasks
   listEl.addEventListener('change', function (e) {
     var id = e.target.getAttribute('data-toggle');
     if (id) {
@@ -239,7 +258,49 @@
     }
   });
 
+  editFormEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    editAlertEl.classList.add('d-none');
+    var submitButton = editFormEl.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Saving...';
+    api({
+      action: 'update',
+      id: Number(document.getElementById('editTaskId').value),
+      title: document.getElementById('editTaskTitle').value,
+      description: document.getElementById('editTaskDescription').value,
+      priority: document.getElementById('editTaskPriority').value,
+      due_date: document.getElementById('editTaskDueDate').value
+    }).then(function () {
+      editModal.hide();
+      showToast('Task updated');
+      load();
+    }).catch(function (err) {
+      editAlertEl.textContent = err.message;
+      editAlertEl.classList.remove('d-none');
+    }).then(function () {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Save changes';
+    });
+  });
+
   listEl.addEventListener('click', function (e) {
+    var editButton = e.target.closest('[data-edit]');
+    if (editButton) {
+      var taskId = Number(editButton.getAttribute('data-edit'));
+      var task = allTasks.find(function (item) { return item.id === taskId; });
+      if (task) {
+        document.getElementById('editTaskId').value = task.id;
+        document.getElementById('editTaskTitle').value = task.title;
+        document.getElementById('editTaskDescription').value = task.description || '';
+        document.getElementById('editTaskPriority').value = task.priority;
+        document.getElementById('editTaskDueDate').value = task.due_date || '';
+        editAlertEl.classList.add('d-none');
+        editModal.show();
+      }
+      return;
+    }
+
     var deleteButton = e.target.closest('[data-delete]');
     var id = deleteButton && deleteButton.getAttribute('data-delete');
     if (id && window.confirm('Delete this task?')) {

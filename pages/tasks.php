@@ -21,7 +21,6 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 try {
     $connection = db();
-    // ---- Read tasks ----
     if ($method === 'GET') {
         $filter = $_GET['filter'] ?? 'all';
         if (!in_array($filter, ['all', 'pending', 'completed'], true)) {
@@ -70,8 +69,6 @@ try {
             ],
         ]);
     }
-
-    // ---- Write actions (POST, JSON body, CSRF header) ----
     if ($method !== 'POST') {
         respond(['error' => 'Method not allowed.'], 405);
     }
@@ -114,6 +111,42 @@ try {
         $taskId = mysqli_insert_id($connection);
         mysqli_stmt_close($stmt);
         respond(['ok' => true, 'id' => $taskId], 201);
+    }
+
+    if ($action === 'update') {
+        $id = (int) ($input['id'] ?? 0);
+        $title = trim((string) ($input['title'] ?? ''));
+        $desc = trim((string) ($input['description'] ?? ''));
+        $prio = (string) ($input['priority'] ?? 'medium');
+        $due = trim((string) ($input['due_date'] ?? ''));
+
+        if ($id <= 0) {
+            respond(['error' => 'Invalid task id.'], 422);
+        }
+        if ($title === '' || mb_strlen($title) > 200) {
+            respond(['error' => 'Title is required (up to 200 characters).'], 422);
+        }
+        if (!in_array($prio, ['low', 'medium', 'high'], true)) {
+            respond(['error' => 'Invalid priority.'], 422);
+        }
+        if ($due !== '') {
+            $date = DateTime::createFromFormat('Y-m-d', $due);
+            if (!$date || $date->format('Y-m-d') !== $due) {
+                respond(['error' => 'Invalid due date.'], 422);
+            }
+        }
+
+        $stmt = db_prepare(
+            $connection,
+            'UPDATE tasks
+             SET title = ?, description = ?, priority = ?, due_date = ?
+             WHERE id = ? AND user_id = ?',
+            'ssssii',
+            [$title, $desc === '' ? null : $desc, $prio, $due === '' ? null : $due, $id, $userId]
+        );
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        respond(['ok' => true]);
     }
 
     if ($action === 'toggle' || $action === 'delete') {

@@ -834,23 +834,85 @@
   font-weight: 700;
 }
 
-.delete-task {
+.task-actions {
+  display: flex;
   flex: 0 0 auto;
-  padding: 4px 7px;
-  border: 0;
-  border-radius: 4px;
-  color: #9b7168;
-  background: transparent;
+  align-items: center;
+  gap: 7px;
+}
+
+.edit-task,
+.delete-task {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid #d69a8d;
+  border-radius: 7px;
+  color: #a43e2c;
+  background: #fffaf8;
+  box-shadow: 0 2px 7px rgba(164, 62, 44, .06);
   font-size: 11px;
-  opacity: .7;
-  transition: color .18s ease, background-color .18s ease, opacity .18s ease;
+  font-weight: 800;
+  line-height: 1;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+
+.edit-task {
+  border: 1px solid #8eb6a1;
+  color: #28684d;
+  background: #f5fbf7;
+  box-shadow: 0 2px 7px rgba(40, 104, 77, .06);
+}
+
+.edit-task:hover,
+.edit-task:focus-visible {
+  border-color: #4b9672;
+  color: #20583f;
+  background: #e6f4eb;
+  box-shadow: 0 5px 12px rgba(40, 104, 77, .14);
+  transform: translateY(-1px);
 }
 
 .delete-task:hover,
 .delete-task:focus-visible {
   color: #a43e2c;
+  border-color: #c56550;
   background: #fae8e2;
-  opacity: 1;
+  box-shadow: 0 5px 12px rgba(164, 62, 44, .14);
+  transform: translateY(-1px);
+}
+
+.delete-task:active {
+  box-shadow: 0 2px 5px rgba(164, 62, 44, .1);
+  transform: translateY(0);
+}
+
+.edit-task:active {
+  box-shadow: 0 2px 5px rgba(40, 104, 77, .1);
+  transform: translateY(0);
+}
+
+.edit-task svg,
+.delete-task svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delete-task svg {
+  stroke-width: 2.4;
+}
+
+.delete-task span {
+  font-weight: 900;
 }
 
 .empty-state,
@@ -988,7 +1050,8 @@
   .task-panel-heading { align-items: stretch; flex-direction: column; }
   .search-wrap { width: 100%; }
   .task-item { gap: 9px; }
-  .delete-task { padding-right: 1px; }
+  .edit-task,
+  .delete-task { min-height: 32px; padding: 6px 8px; }
 }
 
 /* Coordinated motion and interaction states across every page section. */
@@ -1042,6 +1105,7 @@
 .task-item:nth-child(6) { animation-delay: .24s; }
 
 .task-filters .btn:focus-visible,
+.edit-task:focus-visible,
 .delete-task:focus-visible,
 .footer-brand:focus-visible,
 .auth-brand:focus-visible {
@@ -1323,6 +1387,23 @@
   border-color: rgba(146, 186, 174, .12);
 }
 
+.dashboard-page .modal-content {
+  border: 1px solid rgba(146, 186, 174, .2);
+  border-radius: 12px;
+  color: var(--ink);
+  background: #101c1d;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+
+.dashboard-page .modal-header,
+.dashboard-page .modal-footer {
+  border-color: rgba(146, 186, 174, .14);
+}
+
+.dashboard-page .modal-title {
+  color: var(--ink);
+}
+
 .task-filters .btn {
   color: #8fa8a0;
 }
@@ -1340,6 +1421,21 @@
 .task-item .form-check-input {
   border-color: #56736a;
   background-color: #0d1719;
+}
+
+.dashboard-page .edit-task {
+  border-color: rgba(86, 224, 174, .45);
+  color: var(--green);
+  background: rgba(86, 224, 174, .09);
+  box-shadow: none;
+}
+
+.dashboard-page .edit-task:hover,
+.dashboard-page .edit-task:focus-visible {
+  border-color: rgba(86, 224, 174, .75);
+  color: #b8ffe1;
+  background: rgba(86, 224, 174, .16);
+  box-shadow: 0 5px 14px rgba(86, 224, 174, .08);
 }
 
 .task-title.done {
@@ -1374,9 +1470,27 @@
   color: var(--coral);
 }
 
-.delete-task:hover,
-.delete-task:focus-visible {
-  background: rgba(255, 130, 109, .1);
+.dashboard-page .delete-task {
+  border-color: rgba(255, 130, 109, .45);
+  color: #54251f;
+  background: rgba(255, 130, 109, .09);
+  box-shadow: none;
+}
+
+.dashboard-page .delete-task:hover,
+.dashboard-page .delete-task:focus-visible {
+  color: #48201b;
+  background: rgba(255, 130, 109, .16);
+  border-color: rgba(255, 130, 109, .75);
+  box-shadow: 0 5px 14px rgba(255, 130, 109, .08);
+}
+
+.dashboard-page .delete-task span {
+  color: var(--coral);
+}
+
+.dashboard-page .delete-task svg {
+  color: var(--coral);
 }
 
 .empty-mark {
