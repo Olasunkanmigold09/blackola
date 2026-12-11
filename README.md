@@ -24,7 +24,6 @@ To use PHP's built-in server, run `php -S localhost:8000` from the `blackola` fo
 - `pages/tasks.php` - JSON endpoint for task operations
 - `assets/` - JavaScript and stylesheets
 - `config/` - database connection settings and schema
-- `docs/` - project learning guide
 - `includes/` - authentication helpers and shared header, footer, and logout
 - `pages/` - login, registration, task, and profile pages
 - `index.php` - entry point
